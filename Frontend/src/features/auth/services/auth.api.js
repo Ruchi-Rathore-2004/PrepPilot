@@ -7,6 +7,17 @@ const api = axios.create({
     withCredentials: true
 })
 
+const getRequestError = (err, fallback) => {
+    const status = err.response?.status
+    const responseMessage = err.response?.data?.message
+    const message = typeof responseMessage === "string" && responseMessage.trim()
+        ? responseMessage
+        : status
+            ? `Request failed with status ${status}. Please try again.`
+            : err.message || fallback
+    return status ? `${message} (HTTP ${status})` : message
+}
+
 export async function register({ username, email, password }) {
     try {
         const response = await api.post('/api/auth/register', {
@@ -14,9 +25,8 @@ export async function register({ username, email, password }) {
         })
         return response.data
     } catch (err) {
-        console.error("Register error:", err)
         return {
-            error: err.response?.data?.message || err.message || "Registration failed. Please check backend connection."
+            error: getRequestError(err, "Registration failed. Please check the backend connection.")
         }
     }
 }
@@ -28,9 +38,8 @@ export async function login({ email, password }) {
         })
         return response.data
     } catch (err) {
-        console.error("Login error:", err)
         return {
-            error: err.response?.data?.message || err.message || "Login failed. Please check backend connection."
+            error: getRequestError(err, "Login failed. Please check the backend connection.")
         }
     }
 }
@@ -50,7 +59,9 @@ export async function getMe() {
         const response = await api.get("/api/auth/get-me")
         return response.data
     } catch (err) {
-        console.error("GetMe error:", err)
+        if (err.response?.status !== 401) {
+            console.error("Unable to restore session", err.response?.status || err.message)
+        }
         return null
     }
 }

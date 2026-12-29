@@ -38,4 +38,21 @@ const interviewRouter = require("./routes/interview.routes")
 app.use("/api/auth", authRouter)
 app.use("/api/interview", interviewRouter)
 
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err)
+
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({ message: "Request body must contain valid JSON." })
+  }
+  if (err?.code === 11000) {
+    return res.status(409).json({ message: "An account with this email or username already exists." })
+  }
+  if (err?.name === "ValidationError" || err?.name === "CastError") {
+    return res.status(400).json({ message: "Please check the submitted account details." })
+  }
+
+  console.error(`Request failed (${err?.name || "Error"}) on ${req.method} ${req.path}`)
+  return res.status(500).json({ message: "The request could not be completed. Please try again." })
+})
+
 module.exports = app

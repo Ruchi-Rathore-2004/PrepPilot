@@ -17,16 +17,21 @@ const getCookieOptions = (req) => {
 
 async function registerUserController(req, res){
 
-    const { username, email, password } = req.body 
+    const { username, email, password } = req.body || {}
 
-    if(!username || !email || !password ){
+    if (typeof username !== "string" || !username.trim() ||
+        typeof email !== "string" || !email.trim() ||
+        typeof password !== "string" || !password){
         return res.status(400).json({
             message: "Please provide username, email and password"
         })
     }
 
+    const normalizedUsername = username.trim()
+    const normalizedEmail = email.trim().toLowerCase()
+
     const isUserAlreadyExists = await userModel.findOne({
-        $or: [{username},{email}]
+        $or: [{username: normalizedUsername},{email: normalizedEmail}]
     })
 
     if(isUserAlreadyExists){
@@ -38,8 +43,8 @@ async function registerUserController(req, res){
     const hash = await bcrypt.hash(password, 10)
 
     const user = await userModel.create({
-        username,
-        email,
+        username: normalizedUsername,
+        email: normalizedEmail,
         password: hash
     })
     
@@ -62,8 +67,15 @@ async function registerUserController(req, res){
 }
 
 async function loginUserController(req,res){
-    const {email,password} = req.body 
-    const user = await userModel.findOne({email})
+    const {email,password} = req.body || {}
+    if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
+        return res.status(400).json({ message: "Please provide email and password" })
+    }
+
+    const submittedEmail = email.trim()
+    const normalizedEmail = submittedEmail.toLowerCase()
+    const user = await userModel.findOne({email: submittedEmail}) ||
+        (submittedEmail !== normalizedEmail ? await userModel.findOne({email: normalizedEmail}) : null)
 
     if (!user){
         return res.status(400).json({
@@ -111,6 +123,10 @@ async function logoutUserController(req, res){
 
 async function getMeController(req, res){
     const user = await userModel.findById(req.user.id)
+
+    if (!user) {
+        return res.status(401).json({ message: "Session is no longer valid. Please sign in again." })
+    }
 
     res.status(200).json({
         message:"user details fetched successfully",
