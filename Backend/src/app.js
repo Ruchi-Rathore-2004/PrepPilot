@@ -1,6 +1,7 @@
 const express = require("express")
 const cookieParser = require("cookie-parser")
 const cors = require("cors")
+const mongoose = require("mongoose")
 
 const app = express()
 
@@ -37,6 +38,11 @@ const interviewRouter = require("./routes/interview.routes")
 
 app.use("/api/auth", authRouter)
 app.use("/api/interview", interviewRouter)
+
+app.get("/health", (req, res) => {
+  const databaseReady = mongoose.connection.readyState === 1
+  return res.status(databaseReady ? 200 : 503).json({ status: databaseReady ? "ok" : "unavailable" })
+})
 
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err)
