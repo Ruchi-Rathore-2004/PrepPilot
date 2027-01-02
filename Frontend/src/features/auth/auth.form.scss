@@ -1,12 +1,17 @@
 .auth-page {
-    min-height: calc(100vh - 60px);
+    min-height: calc(100vh - 68px);
     width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 2.5rem 1.5rem;
+    padding: 2.5rem 1.5rem 4rem;
     position: relative;
     z-index: 1;
+
+    @media (max-width: 480px) {
+        padding: 1.5rem 1rem 3.5rem;
+        align-items: flex-start;
+    }
 
     .form-container {
         width: 100%;
@@ -24,6 +29,12 @@
         position: relative;
         overflow: hidden;
 
+        @media (max-width: 480px) {
+            padding: 1.75rem 1.25rem;
+            border-radius: 1.25rem;
+            gap: 1.15rem;
+        }
+
         &::before {
             content: '';
             position: absolute;
@@ -35,7 +46,7 @@
         }
 
         h1 {
-            font-size: 1.85rem;
+            font-size: clamp(1.45rem, 5vw, 1.85rem);
             font-weight: 800;
             color: var(--text-primary);
             letter-spacing: -0.02em;
@@ -44,6 +55,7 @@
         p {
             font-size: 0.875rem;
             color: var(--text-muted);
+            overflow-wrap: break-word;
 
             a {
                 color: var(--accent-bronze);
@@ -66,6 +78,7 @@
         display: flex;
         flex-direction: column;
         gap: 0.45rem;
+        min-width: 0;
 
         label {
             font-size: 0.775rem;
@@ -76,6 +89,8 @@
         }
 
         input {
+            width: 100%;
+            min-width: 0;
             border: 1px solid var(--border-color);
             background: var(--bg-input);
             backdrop-filter: var(--glass-blur);
@@ -85,6 +100,11 @@
             border-radius: 0.85rem;
             font-size: 0.925rem;
             transition: all 0.25s ease;
+
+            @media (max-width: 480px) {
+                padding: 0.72rem 0.95rem;
+                font-size: 16px;
+            }
 
             &::placeholder {
                 color: var(--text-muted);

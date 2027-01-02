@@ -6,10 +6,11 @@ import Navbar from '../../../components/Navbar.jsx'
 
 const Home = () => {
 
-    const { loading, generateReport, reports } = useInterview()
+    const { generateReport, reports } = useInterview()
     const [ jobDescription, setJobDescription ] = useState("")
     const [ selfDescription, setSelfDescription ] = useState("")
     const [ selectedFileName, setSelectedFileName ] = useState("")
+    const [ isGenerating, setIsGenerating ] = useState(false)
     const resumeInputRef = useRef()
 
     const navigate = useNavigate()
@@ -22,9 +23,14 @@ const Home = () => {
 
     const handleGenerateReport = async () => {
         const resumeFile = resumeInputRef.current?.files?.[ 0 ]
-        const data = await generateReport({ jobDescription, selfDescription, resumeFile })
-        if (data && data._id) {
-            navigate(`/interview/${data._id}`)
+        setIsGenerating(true)
+        try {
+            const data = await generateReport({ jobDescription, selfDescription, resumeFile })
+            if (data && data._id) {
+                navigate(`/interview/${data._id}`)
+            }
+        } finally {
+            setIsGenerating(false)
         }
     }
 
@@ -39,11 +45,11 @@ const Home = () => {
 
             <Navbar />
 
-            {loading ? (
-                <main className='loading-screen'>
+            {isGenerating ? (
+                <main className='loading-screen' role="status" aria-label="Generating interview plan">
                     <div className="loading-spinner"></div>
                     <h1>Generating your custom interview plan...</h1>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Analyzing requirements & profile matching with AI...</p>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Analyzing requirements &amp; profile matching with AI...</p>
                 </main>
             ) : (
                 <div className='home-page'>

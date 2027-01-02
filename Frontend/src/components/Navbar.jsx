@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ThemeContext } from '../context/theme.context';
 import { useAuth } from '../features/auth/hooks/useAuth';
@@ -7,11 +7,15 @@ export const Navbar = () => {
     const { theme, toggleTheme } = useContext(ThemeContext);
     const { user, handleLogout } = useAuth();
     const navigate = useNavigate();
+    const [menuOpen, setMenuOpen] = useState(false);
 
     const onLogout = async () => {
+        setMenuOpen(false);
         await handleLogout();
         navigate('/login');
     };
+
+    const closeMenu = () => setMenuOpen(false);
 
     return (
         <>
@@ -22,7 +26,7 @@ export const Navbar = () => {
 
             <header className="app-navbar">
                 <div className="navbar-container">
-                    <Link to="/" className="navbar-brand">
+                    <Link to="/" className="navbar-brand" onClick={closeMenu}>
                         <span className="brand-icon">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.4 19 2c1 2 2 4.1 2 7 0 4.4-3.6 8-8 8Z"/>
@@ -60,27 +64,74 @@ export const Navbar = () => {
                             <span className="theme-label">{theme === 'light' ? 'Dark' : 'Light'}</span>
                         </button>
 
+                        <div className="navbar-desktop-links">
+                            {user ? (
+                                <div className="user-profile-menu">
+                                    <span className="user-badge" title={user.username}>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                            <circle cx="12" cy="7" r="4" />
+                                        </svg>
+                                        <span className="user-badge__name">{user.username}</span>
+                                    </span>
+                                    <button type="button" onClick={onLogout} className="logout-btn">
+                                        Logout
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="auth-nav-links">
+                                    <Link to="/login" className="nav-login-btn">Login</Link>
+                                    <Link to="/register" className="nav-register-btn">Register</Link>
+                                </div>
+                            )}
+                        </div>
+
+                        <button
+                            type="button"
+                            className="mobile-menu-toggle"
+                            onClick={() => setMenuOpen((prev) => !prev)}
+                            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                            aria-expanded={menuOpen}
+                        >
+                            {menuOpen ? (
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            ) : (
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                                </svg>
+                            )}
+                        </button>
+                    </div>
+                </div>
+
+                {menuOpen && (
+                    <div className="navbar-mobile-drawer">
                         {user ? (
-                            <div className="user-profile-menu">
-                                <span className="user-badge">
+                            <div className="user-profile-menu user-profile-menu--mobile">
+                                <span className="user-badge" title={user.username}>
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                                         <circle cx="12" cy="7" r="4" />
                                     </svg>
-                                    {user.username}
+                                    <span className="user-badge__name">{user.username}</span>
                                 </span>
                                 <button type="button" onClick={onLogout} className="logout-btn">
                                     Logout
                                 </button>
                             </div>
                         ) : (
-                            <div className="auth-nav-links">
-                                <Link to="/login" className="nav-login-btn">Login</Link>
-                                <Link to="/register" className="nav-register-btn">Register</Link>
+                            <div className="auth-nav-links auth-nav-links--mobile">
+                                <Link to="/login" className="nav-login-btn" onClick={closeMenu}>Login</Link>
+                                <Link to="/register" className="nav-register-btn" onClick={closeMenu}>Register</Link>
                             </div>
                         )}
                     </div>
-                </div>
+                )}
             </header>
         </>
     );

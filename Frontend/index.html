@@ -5,9 +5,110 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PrepPilot | AI Interview Strategist</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: #F7F2EE;
+        color: #2E1F1B;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+      html[data-theme="dark"], html[data-theme="dark"] body {
+        background-color: #2E1F1B;
+        color: #FAF4F0;
+      }
+      .initial-loader {
+        min-height: 100vh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.15rem;
+        padding: 2rem 1.25rem;
+        box-sizing: border-box;
+        text-align: center;
+      }
+      .initial-loader__brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .initial-loader__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #5E4B43 0%, #A67C52 100%);
+        color: #FAF4F0;
+        box-shadow: 0 4px 14px rgba(46, 31, 27, 0.25);
+      }
+      .initial-loader__accent {
+        color: #A67C52;
+      }
+      html[data-theme="dark"] .initial-loader__accent {
+        color: #C29B7F;
+      }
+      .initial-loader__spinner {
+        width: 44px;
+        height: 44px;
+        border: 3.5px solid rgba(94, 75, 67, 0.18);
+        border-top-color: #A67C52;
+        border-right-color: #5E4B43;
+        border-radius: 50%;
+        animation: pp-spin 0.85s linear infinite;
+      }
+      html[data-theme="dark"] .initial-loader__spinner {
+        border-color: rgba(194, 155, 127, 0.22);
+        border-top-color: #C29B7F;
+        border-right-color: #5E4B43;
+      }
+      .initial-loader__text {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #786860;
+      }
+      html[data-theme="dark"] .initial-loader__text {
+        color: #C0B3AC;
+      }
+      @keyframes pp-spin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="initial-loader" role="status" aria-label="Loading PrepPilot">
+        <div class="initial-loader__brand">
+          <span class="initial-loader__icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.4 19 2c1 2 2 4.1 2 7 0 4.4-3.6 8-8 8Z"/>
+              <path d="M11 20v-8"/>
+            </svg>
+          </span>
+          <span>Prep<span class="initial-loader__accent">Pilot</span></span>
+        </div>
+        <div class="initial-loader__spinner"></div>
+        <p class="initial-loader__text">Loading your interview strategist...</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

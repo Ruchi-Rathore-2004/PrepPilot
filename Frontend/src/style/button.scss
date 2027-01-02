@@ -14,8 +14,16 @@
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     overflow: hidden;
+    max-width: 100%;
+    box-sizing: border-box;
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
+
+    @media (max-width: 480px) {
+        padding-inline: 1.25rem;
+        padding-block: 0.72rem;
+        font-size: 0.875rem;
+    }
 
     &.primary-button {
         background: linear-gradient(135deg, var(--accent-walnut) 0%, var(--accent-bronze-dark) 100%);

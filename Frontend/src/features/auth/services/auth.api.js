@@ -56,7 +56,9 @@ export async function logout() {
 
 export async function getMe() {
     try {
-        const response = await api.get("/api/auth/get-me")
+        const response = await api.get("/api/auth/get-me", {
+            timeout: 10000
+        })
         return response.data
     } catch (err) {
         if (err.response?.status !== 401) {

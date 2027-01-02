@@ -11,13 +11,16 @@ const Register = () => {
     const [ email, setEmail ] = useState("")
     const [ password, setPassword ] = useState("")
     const [ errorMessage, setErrorMessage ] = useState("")
+    const [ isSubmitting, setIsSubmitting ] = useState(false)
 
-    const { loading, handleRegister } = useAuth()
+    const { handleRegister } = useAuth()
     
     const handleSubmit = async (e) => {
         e.preventDefault()
         setErrorMessage("")
+        setIsSubmitting(true)
         const res = await handleRegister({ username, email, password })
+        setIsSubmitting(false)
         if (res && res.user) {
             navigate("/")
         } else if (res && res.error) {
@@ -27,12 +30,13 @@ const Register = () => {
         }
     }
 
-    if (loading) {
+    if (isSubmitting) {
         return (
             <>
                 <Navbar />
-                <main className="auth-page">
+                <main className="loading-screen" role="status" aria-label="Creating account">
                     <div className="loading-spinner"></div>
+                    <h1>Creating your account...</h1>
                 </main>
             </>
         )
@@ -54,7 +58,8 @@ const Register = () => {
                             borderRadius: '0.6rem',
                             color: '#F87171',
                             fontSize: '0.85rem',
-                            fontWeight: '600'
+                            fontWeight: '600',
+                            overflowWrap: 'break-word'
                         }}>
                             {errorMessage}
                         </div>

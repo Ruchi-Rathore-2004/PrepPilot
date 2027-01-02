@@ -6,17 +6,20 @@ import Navbar from '../../../components/Navbar'
 
 const Login = () => {
 
-    const { loading, handleLogin } = useAuth()
+    const { handleLogin } = useAuth()
     const navigate = useNavigate()
 
     const [ email, setEmail ] = useState("")
     const [ password, setPassword ] = useState("")
     const [ errorMessage, setErrorMessage ] = useState("")
+    const [ isSubmitting, setIsSubmitting ] = useState(false)
 
     const handleSubmit = async (e) => {
         e.preventDefault()
         setErrorMessage("")
+        setIsSubmitting(true)
         const res = await handleLogin({ email, password })
+        setIsSubmitting(false)
         if (res && res.user) {
             navigate('/')
         } else if (res && res.error) {
@@ -26,12 +29,13 @@ const Login = () => {
         }
     }
 
-    if (loading) {
+    if (isSubmitting) {
         return (
             <>
                 <Navbar />
-                <main className="auth-page">
+                <main className="loading-screen" role="status" aria-label="Signing in">
                     <div className="loading-spinner"></div>
+                    <h1>Signing you in...</h1>
                 </main>
             </>
         )
@@ -53,7 +57,8 @@ const Login = () => {
                             borderRadius: '0.6rem',
                             color: '#F87171',
                             fontSize: '0.85rem',
-                            fontWeight: '600'
+                            fontWeight: '600',
+                            overflowWrap: 'break-word'
                         }}>
                             {errorMessage}
                         </div>

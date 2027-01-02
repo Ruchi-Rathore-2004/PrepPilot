@@ -1,26 +1,40 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router";
-import Login from "./features/auth/pages/login";
-import Register from "./features/auth/pages/register";
 import Protected from "./features/auth/components/Protected";
-import Home from "./features/interview/pages/Home";
-import Interview from "./features/interview/pages/Interview";
 
+const Login = lazy(() => import("./features/auth/pages/login"));
+const Register = lazy(() => import("./features/auth/pages/register"));
+const Home = lazy(() => import("./features/interview/pages/Home"));
+const Interview = lazy(() => import("./features/interview/pages/Interview"));
+
+const routeFallback = (
+    <main className="loading-screen" role="status" aria-label="Loading page">
+        <div className="loading-spinner"></div>
+        <p>Loading PrepPilot...</p>
+    </main>
+);
+
+const withSuspense = (element) => (
+    <Suspense fallback={routeFallback}>
+        {element}
+    </Suspense>
+);
 
 export const router = createBrowserRouter([
     {
         path: "/login",
-        element: <Login />
+        element: withSuspense(<Login />)
     },
     {
         path: "/register",
-        element: <Register />
+        element: withSuspense(<Register />)
     },
     {
         path: "/",
-        element: <Protected><Home /></Protected>
+        element: withSuspense(<Protected><Home /></Protected>)
     },
     {
-        path:"/interview/:interviewId",
-        element: <Protected><Interview /></Protected>
+        path: "/interview/:interviewId",
+        element: withSuspense(<Protected><Interview /></Protected>)
     }
 ])
